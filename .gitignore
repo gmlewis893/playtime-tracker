@@ -1,0 +1,19 @@
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+
+# Packaging
+*.egg-info/
+build/
+dist/
