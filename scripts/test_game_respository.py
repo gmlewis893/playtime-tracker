@@ -1,7 +1,7 @@
 from playtime_tracker.models.game import Game
 from playtime_tracker.database.connection import SessionLocal
 from playtime_tracker.database.models.source import SourceModel
-from playtime_tracker.database.repositories.games import GameRepository
+from playtime_tracker.database.repositories.game import GameRepository
 
 with SessionLocal.begin() as session:
     source = SourceModel(code="steam", name="Steam")

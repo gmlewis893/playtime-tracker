@@ -1,7 +1,9 @@
 import requests
 import os
 
-def SteamCollector(BaseCollector):
+from playtime_tracker.collectors.base import BaseCollector
+
+class SteamCollector(BaseCollector):
 
     API_URL = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
 
@@ -20,8 +22,8 @@ def SteamCollector(BaseCollector):
         self.steam_id = steam_id
 
     def collect(self):
-        source = self.source_repositor.get_by_code("steam")
         steam_games = self.fetch_library()
+        source = self.source_repository.get_by_code("steam")
 
     def fetch_library(self):
         api_key = os.environ.get("STEAM_API_KEY")
@@ -34,7 +36,7 @@ def SteamCollector(BaseCollector):
             "include_played_free_games": True
         }
 
-        response = requests.get(API_URL, params=params)
+        response = requests.get(self.API_URL, params=params)
         data = response.json()
 
         for game in data["response"]["games"]:
