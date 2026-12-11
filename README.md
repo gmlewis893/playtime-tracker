@@ -22,27 +22,31 @@ Unique constraint on (`source_id`, `external_id`)
 
 `snapshots`
 Represents an individual collection run.
-Column	Description
-id	Primary key
-source_id	Data source
-collected_at	Collection timestamp
-status	success / failed
-metadata	Optional JSON metadata
+|Column|Description|
+|---|---|
+|id|Primary key|
+|source_id|Data source|
+|collected_at|Collection timestamp|
+|status|success / failed|
+|metadata|Optional JSON metadata|
 
 `snapshot_games`
 Stores the playtime recorded for each game during a collection.
-Column	Description
-id	Primary key
-snapshot_id	Snapshot relationship
-game_id	Game relationship
-playtime_minutes	Cumulative playtime
+|Column|Description|
+|---|---|
+|id|Primary key|
+|snapshot_id|Snapshot relationship|
+|game_id|Game relationship|
+|playtime_minutes|Cumulative playtime|
 
 `playtime_deltas`
 Stores the calculated difference between snapshots.
-Column	Description
-id	Primary key
-game_id	Game relationship
-snapshot_id	Latest snapshot
-interval_start	Previous collection time
-interval_end	Current collection time
-playtime_minutes	Playtime gained
+|Column|Description|
+|---|---|
+|id|Primary key|
+|game_id|Game relationship|
+|snapshot_id|Latest snapshot|
+|interval_start|Previous collection time|
+|interval_end|Current collection time|
+|playtime_minutes|Playtime gained|
+

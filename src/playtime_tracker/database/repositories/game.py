@@ -2,12 +2,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from playtime_tracker.models.game import Game
-from playtime_tracker.database.models.games import GameModel
+from playtime_tracker.database.models.game import GameModel
 from playtime_tracker.database.models.source import SourceModel
 
 
 class GameRepository:
-
     def __init__(self, session: Session):
         self.session = session
 
@@ -102,3 +101,4 @@ class GameRepository:
             external_id=db_game.external_id,
             name=db_game.name
         )
+

@@ -2,7 +2,7 @@ import pytest
 
 from playtime_tracker.models.game import Game
 from playtime_tracker.database.models.source import SourceModel
-from playtime_tracker.database.repositories.games import GameRepository
+from playtime_tracker.database.repositories.game import GameRepository
 
 
 def test_create_game(session):
@@ -35,7 +35,6 @@ def test_create_game(session):
 
 
 def test_get_game_by_id(session):
-
     source = SourceModel(code="steam", name="Steam")
     session.add(source)
     session.commit()
@@ -58,7 +57,6 @@ def test_get_game_by_id(session):
 
 
 def test_create_game_with_unknown_source(session):
-
     repository = GameRepository(session)
 
     game = Game(
@@ -69,3 +67,4 @@ def test_create_game_with_unknown_source(session):
 
     with pytest.raises(ValueError):
         repository.create(game)
+

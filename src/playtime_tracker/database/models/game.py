@@ -17,28 +17,14 @@ class GameModel(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-
-    source_id: Mapped[int] = mapped_column(
-        ForeignKey("sources.id"),
-        nullable=False
-    )
-
-    external_id: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False
-    )
-
-    name: Mapped[str] = mapped_column(
-        String(255),
-        nullable=False
-    )
-
+    source_id: Mapped[int] = mapped_column(ForeignKey("sources.id"), nullable=False)
+    external_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         server_default=func.now(),
         nullable=False
     )
-
     updated_at: Mapped[datetime] = mapped_column(
         DateTime,
         server_default=func.now(),
@@ -46,6 +32,6 @@ class GameModel(Base):
         nullable=False
     )
 
-    source: Mapped["SourceModel"] = relationship(
-        back_populates="games"
-    )
+    source: Mapped["SourceModel"] = relationship(back_populates="games")
+    snapshot_game: Mapped["SnapshotGameModel"] = relationship(back_populates="game")
+
