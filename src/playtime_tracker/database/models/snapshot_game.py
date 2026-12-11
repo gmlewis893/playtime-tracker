@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint, func, JSON
+from sqlalchemy import ForeignKey, String, UniqueConstraint, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from playtime_tracker.database.base import Base
@@ -12,7 +12,7 @@ class SnapshotGameModel(Base):
         UniqueConstraint(
             "snapshot_id",
             "game_id",
-            name="uq_snapshotgame_snapshot_game_id"
+            name="uq_snapshot_game_id"
         ),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -24,7 +24,7 @@ class SnapshotGameModel(Base):
         ForeignKey("games.id"),
         nullable=False
     )
-    playtime_minutes: Mapped[int] = mapped_column(nullable=False)
+    playtime_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
 
     snapshot: Mapped["SnapshotModel"] = relationship(back_populates="snapshot_games")
     game: Mapped["GameModel"] = relationship(back_populates="snapshot_game")

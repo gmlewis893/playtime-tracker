@@ -1,5 +1,22 @@
+# initial setup
+Create `.env` file
+
+Run the following commands:
+`python -m venv .venv` (optional, recommended)
+
+```
+pip install -r requirements.txt
+alembic upgrade head
+```
+# commands
+### migrations
+```
+alembic revision --autogenerate -m "message"
+alembic upgrade head
+```
+
 # tables
-`sources`
+### sources
 Tracks origin of data
 | Column | Description |
 |---|---|
@@ -7,7 +24,7 @@ Tracks origin of data
 |name|steam, epic etc.|
 |created_at|Creation timestamp|
 
-`games`
+### games
 Your game library
 |Column|Description|
 |---|---|
@@ -20,7 +37,7 @@ Your game library
 
 Unique constraint on (`source_id`, `external_id`)
 
-`snapshots`
+### snapshots
 Represents an individual collection run.
 |Column|Description|
 |---|---|
@@ -30,7 +47,7 @@ Represents an individual collection run.
 |status|success / failed|
 |metadata|Optional JSON metadata|
 
-`snapshot_games`
+### snapshot_games
 Stores the playtime recorded for each game during a collection.
 |Column|Description|
 |---|---|
@@ -39,7 +56,7 @@ Stores the playtime recorded for each game during a collection.
 |game_id|Game relationship|
 |playtime_minutes|Cumulative playtime|
 
-`playtime_deltas`
+### playtime_deltas
 Stores the calculated difference between snapshots.
 |Column|Description|
 |---|---|

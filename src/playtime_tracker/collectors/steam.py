@@ -2,6 +2,11 @@ import requests
 import os
 
 from playtime_tracker.collectors.base import BaseCollector
+from playtime_tracker.models.source import Source
+from playtime_tracker.models.Snapshot import Snapshot
+from playtime_tracker.models.Snapshot import SnapshotStatus
+from playtime_tracker.models.game import Game
+from playtime_tracker.database.connection import SessionLocal
 
 class SteamCollector(BaseCollector):
 
@@ -23,7 +28,29 @@ class SteamCollector(BaseCollector):
 
     def collect(self):
         steam_games = self.fetch_library()
-        source = self.source_repository.get_by_code("steam")
+
+        with SessionLocal().begin() as session:
+            source = self.source_repository.get_or_create(
+                Source(name="Steam", code="steam")
+            )
+
+            snapshot = self.snapshot_repository.get_or_create(
+                Snapshot(
+                    source=source.code,
+                    status=SnapshotStatus.SUCCESS
+                )
+            )
+
+            for steam_game in steam_games:
+                game = Game(
+                    name=steam_game["name"],
+                    external_id=str(steam_game["appid"]),
+                    source=source.code
+                )
+
+                self.game_repository.get_or_create(game)
+
+                # snapshot_game
 
     def fetch_library(self):
         api_key = os.environ.get("STEAM_API_KEY")
@@ -39,6 +66,4 @@ class SteamCollector(BaseCollector):
         response = requests.get(self.API_URL, params=params)
         data = response.json()
 
-        for game in data["response"]["games"]:
-            hours = game["playtime_forever"] / 60
-            print(game["name"], round(hours, 2), "hours")
+        return data["response"]["games"]
