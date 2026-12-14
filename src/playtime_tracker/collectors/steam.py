@@ -1,5 +1,4 @@
 import requests
-import os
 
 from playtime_tracker.collectors.base import BaseCollector
 from playtime_tracker.models.source import Source
@@ -60,18 +59,15 @@ class SteamCollector(BaseCollector):
                 snapshot_game = SnapshotGame(
                     snapshot_id=snapshot.id,
                     game_id=saved_game.id,
-                    playtime_minutes=100
+                    playtime_minutes=steam_game["playtime_forever"]
                 )
 
                 self.snapshot_game_repository.create(snapshot_game)
 
     def fetch_library(self):
-        api_key = os.environ.get("STEAM_API_KEY")
-        steam_id = os.environ.get("STEAM_ID")
-
         params = {
-            "key": api_key,
-            "steamid": steam_id,
+            "key": self.api_key,
+            "steamid": self.steam_id,
             "include_appinfo": True,
             "include_played_free_games": True
         }
