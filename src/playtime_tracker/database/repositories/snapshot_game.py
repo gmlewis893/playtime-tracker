@@ -19,16 +19,16 @@ class SnapshotGameRepository:
         )
 
         if snapshot is None:
-            raise ValueError(f"Unknown snapshot: {snapshot.id}")
+            raise ValueError(f"Unknown snapshot: {snapshot_game.snapshot_id}")
 
         game = self.session.scalar(
             select(GameModel).where(
                 GameModel.id == snapshot_game.game_id
             )
         )
-        
+
         if game is None:
-            raise valueError(f"Unknown game: {game.id}")
+            raise ValueError(f"Unknown game: {snapshot_game.game_id}")
 
         db_snapshot_game = self._to_db(snapshot_game)
         self.session.add(db_snapshot_game)

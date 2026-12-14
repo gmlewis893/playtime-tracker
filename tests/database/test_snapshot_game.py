@@ -10,47 +10,25 @@ from playtime_tracker.database.repositories.game import GameRepository
 from playtime_tracker.database.repositories.snapshot import SnapshotRepository
 from playtime_tracker.database.repositories.source import SourceRepository
 
-def helper_create_source(session):
-    source = Source(name="Steam", code="steam")
-    source_repository = SourceRepository(session)
 
-    saved_source = source_repository.create(source)
-    session.commit()
+def create_game(session, source, name, external_id):
+    repository = GameRepository(session)
 
-    return saved_source
+    game = Game(source=source.code, external_id=external_id, name=name)
 
-def helper_create_game(session):
-    game = Game(
-        source="steam",
-        external_id="730",
-        name="Counter-Strike 2"
-    )
+    return repository.create(game)
 
-    game_repository = GameRepository(session)
+def create_snapshot(session, source):
+    repository = SnapshotRepository(session)
 
-    saved_game = game_repository.create(game)
-    session.commit()
-
-    return saved_game
-
-def helper_create_snapshot(session):
     snapshot = Snapshot(
-        source="steam",
+        source=source.code,
         status=SnapshotStatus.SUCCESS
     )
 
-    snapshot_repository = SnapshotRepository(session)
+    return repository.create(snapshot)
 
-    saved_snapshot = snapshot_repository.create(snapshot)
-    session.commit()
-
-    return saved_snapshot
-
-def test_create(session):
-    source = helper_create_source(session)
-    game = helper_create_game(session)
-    snapshot = helper_create_snapshot(session)
-
+def test_create(session, source, game, snapshot):
     snapshot_game = SnapshotGame(
        snapshot_id=snapshot.id,
        game_id=game.id,
@@ -60,9 +38,72 @@ def test_create(session):
     snapshot_game_repository = SnapshotGameRepository(session)
 
     saved_snapshot_game = snapshot_game_repository.create(snapshot_game)
-    session.commit()
 
     assert saved_snapshot_game is not None
     assert saved_snapshot_game.playtime_minutes == 100
     assert saved_snapshot_game.snapshot_id == snapshot.id
     assert saved_snapshot_game.game_id == game.id
+
+def test_get_by_id(session, source, game, snapshot, snapshot_game):
+    snapshot_game_repository = SnapshotGameRepository(session)
+
+    retrieved_snapshot_game = snapshot_game_repository.get_by_id(snapshot_game.id)
+
+    assert retrieved_snapshot_game is not None
+    assert retrieved_snapshot_game.id == snapshot_game.id
+
+def test_get_all_by_snapshot(session, source, game, snapshot, snapshot_game):
+    game2 = create_game(session, source, "Half Life", "100")
+
+    snapshot_game2 = SnapshotGame(
+       snapshot_id=snapshot.id,
+       game_id=game2.id,
+       playtime_minutes=100
+    )
+
+    snapshot_game_repository = SnapshotGameRepository(session)
+    saved_snapshot_game = snapshot_game_repository.create(snapshot_game2)
+
+    retrieved_snapshot_games = snapshot_game_repository.get_all_by_snapshot(snapshot.id)
+
+    assert len(retrieved_snapshot_games) == 2
+    assert snapshot_game in retrieved_snapshot_games
+    assert saved_snapshot_game in retrieved_snapshot_games
+
+
+def test_get_all_by_game(session, source, game, snapshot, snapshot_game):
+    snapshot2 = create_snapshot(session, source)
+
+    snapshot_game2 = SnapshotGame(
+        snapshot_id=snapshot2.id,
+        game_id=game.id,
+        playtime_minutes=120
+    )
+
+    repository = SnapshotGameRepository(session)
+    saved_snapshot_game = repository.create(snapshot_game2)
+
+    retrieved_snapshot_games = repository.get_all_by_game(game.id)
+
+    assert len(retrieved_snapshot_games) == 2
+    assert snapshot_game in retrieved_snapshot_games
+    assert saved_snapshot_game in retrieved_snapshot_games
+
+def test_get_latest_by_game(session, source, game, snapshot, snapshot_game):
+    snapshot2 = create_snapshot(session, source)
+
+    snapshot_game2 = SnapshotGame(
+        snapshot_id=snapshot2.id,
+        game_id=game.id,
+        playtime_minutes=120
+    )
+
+    repository = SnapshotGameRepository(session)
+    saved_snapshot_game = repository.create(snapshot_game2)
+
+    latest_snapshot_game = repository.get_latest_by_game(game.id)
+
+    assert latest_snapshot_game is not None
+    assert latest_snapshot_game.id == saved_snapshot_game.id
+    assert latest_snapshot_game.id != snapshot_game.id
+
