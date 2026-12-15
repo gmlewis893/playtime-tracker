@@ -23,11 +23,11 @@ class PlaytimeDeltaModel(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     game_id: Mapped[int] = mapped_column(ForeignKey("games.id"), nullable=False)
-    snapshot_id: Mapped[int] = mapped_column(ForeignKey("snapshots.id"), nullable=False)
-    previous_snapshot_id: Mapped[int] = mapped_column(ForeignKey("snapshots.id"), nullable=False)
+    snapshot_game_id: Mapped[int] = mapped_column(ForeignKey("snapshot_games.id"), nullable=False)
+    previous_snapshot_game_id: Mapped[int] = mapped_column(ForeignKey("snapshot_games.id"), nullable=False)
     playtime_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
 
     game: Mapped["GameModel"] = relationship()
-    previous_snapshot: Mapped["SnapshotModel"] = relationship(foreign_keys=[previous_snapshot_id])
-    current_snapshot: Mapped["SnapshotModel"] = relationship(foreign_keys=[snapshot_id])
+    previous_snapshot_game: Mapped["SnapshotGameModel"] = relationship(foreign_keys=[previous_snapshot_game_id])
+    current_snapshot_game: Mapped["SnapshotGameModel"] = relationship(foreign_keys=[snapshot_game_id])
 
