@@ -1,5 +1,4 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from playtime_tracker.models.snapshot_game import SnapshotGame
 from playtime_tracker.database.models.snapshot_game import SnapshotGameModel
