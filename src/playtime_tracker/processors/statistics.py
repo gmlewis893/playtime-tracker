@@ -21,17 +21,42 @@ class StatisticsProcessor:
     def compute_deltas(self):
         sources = self.source_repository.get_all()
 
-        with SessionLocal().begin() as session:
-            for source in sources:
-                latest_snapshot = self.snapshot_repository.get_latest_successful_by_source(source.code)
-                previous_snapshot = self.snapshot_repository.get_previous_successful(latest_snapshot.id)
+        for source in sources:
+            latest_snapshot = self.snapshot_repository.get_latest_successful_by_source(source.code)
 
-                snapshot_games = self.snapshot_game_repository.get_all_by_snapshot(latest_snapshot.id)
+            if latest_snapshot is None:
+                continue
 
-                for snapshot_game in snapshot_games:
-                    previous_snapshot_game = self.snapshot_game_repository.get_by_snapshot_and_game(
-                        snapshot_id=previous_snapshot.id,
-                        game_id=snapshot_game.game_id
+            previous_snapshot = self.snapshot_repository.get_previous_successful(latest_snapshot.id)
+
+            if previous_snapshot is None:
+                continue
+
+            snapshot_games = self.snapshot_game_repository.get_all_by_snapshot(latest_snapshot.id)
+
+            for snapshot_game in snapshot_games:
+                previous_snapshot_game = self.snapshot_game_repository.get_by_snapshot_and_game(
+                    snapshot_id=previous_snapshot.id,
+                    game_id=snapshot_game.game_id
+                )
+
+                if previous_snapshot_game is None:
+                    continue
+
+                playtime_minutes = snapshot_game.playtime_minutes - previous_snapshot_game.playtime_minutes
+
+                if playtime_minutes < 0:
+                    print(f"ERROR: negative playtime, snapshot_game: {snapshot_game}, previous_snapshot_game: {previous_snapshot_game}")
+                    continue
+
+                if playtime_minutes == 0:
+                    continue
+
+                self.playtime_delta_repository.create(
+                    PlaytimeDelta(
+                        current_snapshot_game_id=snapshot_game.id,
+                        previous_snapshot_game_id=previous_snapshot_game.id,
+                        playtime_minutes=playtime_minutes
                     )
+                )
 
-                    print(snapshot_game.playtime_minutes - previous_snapshot_game.playtime_minutes)

@@ -31,38 +31,37 @@ class SteamCollector(BaseCollector):
     def collect(self):
         steam_games = self.fetch_library()
 
-        with SessionLocal().begin() as session:
-            # source
-            source = self.source_repository.get_or_create(
-                Source(name="Steam", code="steam")
+        # source
+        source = self.source_repository.get_or_create(
+            Source(name="Steam", code="steam")
+        )
+
+        # snapshot
+        snapshot = self.snapshot_repository.create(
+            Snapshot(
+                source=source.code,
+                status=SnapshotStatus.SUCCESS
+            )
+        )
+
+        for steam_game in steam_games:
+            # games
+            game = Game(
+                name=steam_game["name"],
+                external_id=str(steam_game["appid"]),
+                source=source.code
             )
 
-            # snapshot
-            snapshot = self.snapshot_repository.create(
-                Snapshot(
-                    source=source.code,
-                    status=SnapshotStatus.SUCCESS
-                )
+            saved_game = self.game_repository.get_or_create(game)
+
+            # snapshot_game
+            snapshot_game = SnapshotGame(
+                snapshot_id=snapshot.id,
+                game_id=saved_game.id,
+                playtime_minutes=steam_game["playtime_forever"]
             )
 
-            for steam_game in steam_games:
-                # games
-                game = Game(
-                    name=steam_game["name"],
-                    external_id=str(steam_game["appid"]),
-                    source=source.code
-                )
-
-                saved_game = self.game_repository.get_or_create(game)
-
-                # snapshot_game
-                snapshot_game = SnapshotGame(
-                    snapshot_id=snapshot.id,
-                    game_id=saved_game.id,
-                    playtime_minutes=steam_game["playtime_forever"]
-                )
-
-                self.snapshot_game_repository.create(snapshot_game)
+            self.snapshot_game_repository.create(snapshot_game)
 
     def fetch_library(self):
         params = {
