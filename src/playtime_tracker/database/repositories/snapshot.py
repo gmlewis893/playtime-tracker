@@ -44,7 +44,7 @@ class SnapshotRepository:
         db_snapshot = self.session.get(SnapshotModel, id)
 
         if db_snapshot is None:
-            raise valueError(f"Snapshot not found: {id}")
+            raise ValueError(f"Snapshot not found: {id}")
 
         db_snapshot.status = status
 
@@ -52,7 +52,7 @@ class SnapshotRepository:
 
         return self._to_domain(db_snapshot)
 
-    def get_latest(self, source_code: str) -> Snapshot | None:
+    def get_latest_successful_by_source(self, source_code: str) -> Snapshot | None:
         source = self.session.scalar(
             select(SourceModel).where(
                 SourceModel.code == source_code
@@ -61,9 +61,37 @@ class SnapshotRepository:
 
         db_snapshot = self.session.scalar(
             select(SnapshotModel)
-                .where(SnapshotModel.source_id == source.id)
+                .where(
+                    SnapshotModel.source_id == source.id,
+                    SnapshotModel.status == SnapshotStatus.SUCCESS
+                )
                 .order_by(
                     SnapshotModel.collected_at.desc(),
+                    SnapshotModel.id.desc()
+                )
+                .limit(1)
+        )
+
+        if db_snapshot is None:
+            return None
+
+        return self._to_domain(db_snapshot)
+
+    def get_previous_successful(self, current_snapshot_id: int) -> Snapshot | None:
+        source = self.session.scalar(
+            select(SourceModel)
+            .join(SnapshotModel, SnapshotModel.source_id == SourceModel.id)
+            .where(SnapshotModel.id == current_snapshot_id)
+        )
+
+        db_snapshot = self.session.scalar(
+            select(SnapshotModel)
+                .where(
+                    SnapshotModel.source_id == source.id,
+                    SnapshotModel.id < current_snapshot_id,
+                    SnapshotModel.status == SnapshotStatus.SUCCESS
+                )
+                .order_by(
                     SnapshotModel.id.desc()
                 )
                 .limit(1)

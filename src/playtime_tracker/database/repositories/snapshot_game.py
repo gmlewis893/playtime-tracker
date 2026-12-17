@@ -59,9 +59,10 @@ class SnapshotGameRepository:
 
     def get_all_by_snapshot(self, snapshot_id: int) -> list[SnapshotGame]:
         db_snapshot_games = self.session.scalars(
-            select(SnapshotGameModel).where(
-                SnapshotGameModel.snapshot_id == snapshot_id
-            )
+            select(SnapshotGameModel)
+            .join(SnapshotModel, SnapshotModel.id == SnapshotGameModel.snapshot_id)
+            .where(SnapshotGameModel.snapshot_id == snapshot_id)
+            .order_by(SnapshotModel.collected_at.desc())
         ).all()
 
         return [self._to_domain(db_model) for db_model in db_snapshot_games]

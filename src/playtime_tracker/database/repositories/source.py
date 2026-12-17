@@ -52,9 +52,14 @@ class SourceRepository:
 
         return self.create(source)
 
+    def get_all(self) -> list[Source]:
+        sources = self.session.scalars(select(SourceModel)).all()
+
+        return [self._to_domain(i) for i in sources]
+
     def _to_domain(self, db_source: SourceModel) -> Source:
         return Source(
-            id=db_source,
+            id=db_source.id,
             code=db_source.code,
             name=db_source.name
         )

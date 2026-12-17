@@ -119,8 +119,16 @@ def test_get_latest(session):
     assert saved_snapshot1.collected_at is not None
     assert saved_snapshot2.collected_at is not None
 
-    latest_snapshot = repository.get_latest(source.code)
+    latest_snapshot = repository.get_latest_successful_by_source(source.code)
 
     assert latest_snapshot is not None
     assert latest_snapshot.id == saved_snapshot2.id
+
+def test_get_previous(session, source, snapshot, snapshot2):
+    repository = SnapshotRepository(session)
+
+    previous_snapshot = repository.get_previous_successful(snapshot2.id)
+
+    assert previous_snapshot is not None
+    assert previous_snapshot.id == snapshot.id
 
