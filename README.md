@@ -20,20 +20,22 @@ alembic upgrade head
 Tracks origin of data
 | Column | Description |
 |---|---|
-|id|Primary key|
-|name|steam, epic etc.|
-|created_at|Creation timestamp|
+|id|int PK|
+|name|str|
+|code|str|
+|created_at|datetime|
+|updated_at|datetime|
 
 ### games
 Your game library
 |Column|Description|
 |---|---|
-|id|Internal primary key|
-|source_id|source foreign key|
-|external_id|e.g. Steam App ID|
-|name|Game name|
-|icon_url|Game artwork|
-|created_at|First discovered|
+|id|int PK|
+|source_id|int FK|
+|external_id|str|
+|name|str|
+|created_at|datetime|
+|updated_at|datetime|
 
 Unique constraint on (`source_id`, `external_id`)
 
@@ -41,29 +43,34 @@ Unique constraint on (`source_id`, `external_id`)
 Represents an individual collection run.
 |Column|Description|
 |---|---|
-|id|Primary key|
-|source_id|Data source|
-|collected_at|Collection timestamp|
-|status|success / failed|
-|metadata|Optional JSON metadata|
+|id|int PK|
+|source_id|int FK|
+|collected_at|datetime|
+|status|str|
+|metadata|JSON|
 
 ### snapshot_games
 Stores the playtime recorded for each game during a collection.
 |Column|Description|
 |---|---|
-|id|Primary key|
-|snapshot_id|Snapshot relationship|
-|game_id|Game relationship|
-|playtime_minutes|Cumulative playtime|
+|id|int PK|
+|snapshot_id|int FK|
+|game_id|int FK|
+|playtime_minutes|int|
+
+Unique constraint on (`snapshot_id`, `game_id`)
 
 ### playtime_deltas
 Stores the calculated difference between snapshots.
 |Column|Description|
 |---|---|
-|id|Primary key|
-|game_id|Game relationship|
-|snapshot_id|Latest snapshot|
-|interval_start|Previous collection time|
-|interval_end|Current collection time|
-|playtime_minutes|Playtime gained|
+|id|int PK|
+|current_snapshot_game|int FK|
+|previous_snapshot_game|int FK|
+|playtime_minutes|int|
 
+Unique constraint on (`current_snapshot_game_id`, `previous_snapshot_game_id`)
+
+Check constraint on (`playtime_minutes` >= 0)
+
+Check constraint on (`current_snapshot_game_id` != `previous_snapshot_game_id`)
